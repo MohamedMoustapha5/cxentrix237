@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\V1\EvaluationController;
 use App\Http\Controllers\Api\V1\MesureController;
 use App\Http\Controllers\Api\V1\ObservationController;
 use App\Http\Controllers\Api\V1\PeriodeController;
+use App\Http\Controllers\Api\V1\PilotageController;
 use App\Http\Controllers\Api\V1\QuestionnaireController;
 use App\Http\Controllers\Api\V1\StatutController;
 use Illuminate\Support\Facades\Route;
@@ -42,6 +43,14 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::get('/clients', [ClientController::class, 'index'])->name('clients.index');
         Route::get('/clients/{client}', [ClientController::class, 'show'])->name('clients.show');
         Route::get('/periodes', [PeriodeController::class, 'index'])->name('periodes.index');
+
+        // Tableaux de bord d'un site (F05, F06), une permission par écran.
+        Route::prefix('sites/{site}')->name('pilotage.')->group(function () {
+            Route::get('/tableau-de-bord', [PilotageController::class, 'accueil'])->middleware('can:voir_tableau_de_bord')->name('accueil');
+            Route::get('/dimensions/{code}', [PilotageController::class, 'dimension'])->middleware('can:voir_dimensions')->where('code', 'D[1-9]')->name('dimension');
+            Route::get('/satisfaction', [PilotageController::class, 'satisfaction'])->middleware('can:voir_satisfaction')->name('satisfaction');
+            Route::get('/comparaisons', [PilotageController::class, 'comparaisons'])->middleware('can:voir_comparaisons')->name('comparaisons');
+        });
 
         // Évaluations terrain (UC06) : saisie, observations, non-conformités et cycle de vie.
         Route::middleware('can:realiser_evaluations')->group(function () {

@@ -5,7 +5,9 @@ namespace App\Models;
 use App\Enums\Priorite;
 use App\Enums\StatutAction;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -29,6 +31,20 @@ class ActionCorrective extends Model
             'echeance' => 'date',
             'date_cloture' => 'date',
         ];
+    }
+
+    /**
+     * Actions en retard : marquées « En retard », ou échéance passée sans réalisation (CDC §7.5).
+     * Le passage automatique au statut « En retard » arrive à l'étape 8.
+     */
+    #[Scope]
+    protected function enRetard(Builder $query): Builder
+    {
+        return $query->where(fn (Builder $requete) => $requete
+            ->where('statut', StatutAction::EnRetard)
+            ->orWhere(fn (Builder $q) => $q
+                ->whereIn('statut', [StatutAction::AFaire, StatutAction::EnCours])
+                ->whereDate('echeance', '<', today()->toDateString())));
     }
 
     public function evaluation(): BelongsTo

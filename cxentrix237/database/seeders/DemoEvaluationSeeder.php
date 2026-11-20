@@ -64,12 +64,27 @@ class DemoEvaluationSeeder extends Seeder
         'ces' => [7 => 12, 6 => 13, 5 => 10, 4 => 8, 2 => 7],
     ];
 
+    /**
+     * Commentaires d'octobre, sur la réponse d'indice donné (promoteurs, passif, détracteur).
+     *
+     * @var array<int, string>
+     */
+    public const COMMENTAIRES = [
+        0 => 'Accueil chaleureux, personnel très professionnel. Le Wi-Fi a bien fonctionné.',
+        5 => 'Buffet bien garni et espace propre. Parfait avant un long vol.',
+        30 => 'Salon agréable mais un peu bruyant aux heures de pointe.',
+        46 => 'Nous n’avons pas été informés du retard du vol, il a fallu demander.',
+    ];
+
     public function run(CalculEvaluationService $calcul): void
     {
         $site = Site::with('pointsContact')->where('nom_site', 'Salon VIP DOUALAIR')->firstOrFail();
         $periode = Periode::where(['mois' => self::MOIS, 'annee' => self::ANNEE])->firstOrFail();
         $consultant = Utilisateur::where('email', 'consultant@cxentrix237.test')->firstOrFail();
         $responsable = Utilisateur::where('email', 'responsable@doualair.test')->firstOrFail();
+
+        $this->creerReponses($site, $periode, $consultant);
+        $this->completerCommentaires($site, $periode);
 
         $evaluation = Evaluation::firstOrCreate(
             ['id_site' => $site->id_site, 'id_periode' => $periode->id_periode],
@@ -81,7 +96,6 @@ class DemoEvaluationSeeder extends Seeder
         }
 
         $this->saisirMesures($evaluation, $consultant);
-        $this->creerReponses($site, $periode, $consultant);
         $this->creerActions($evaluation, $consultant, $responsable);
 
         $calcul->calculer($evaluation);
@@ -148,6 +162,27 @@ class DemoEvaluationSeeder extends Seeder
             'csat' => 1, 'nps' => 0, 'ces' => 1,
             'date_reponse' => $periode->fin()->addDays(2), 'id_point' => $points[0],
         ]);
+    }
+
+    /**
+     * Ajoute les commentaires de démonstration aux réponses retenues d'octobre, dans l'ordre de
+     * création, sans écraser un commentaire existant (base déjà remplie avant l'étape 7).
+     */
+    private function completerCommentaires(Site $site, Periode $periode): void
+    {
+        $reponses = ReponseClient::retenues()
+            ->whereIn('id_point', $site->pointsContact->pluck('id_point'))
+            ->whereBetween('date_reponse', [$periode->debut(), $periode->fin()])
+            ->orderBy('id_reponse')
+            ->get();
+
+        foreach (self::COMMENTAIRES as $indice => $texte) {
+            $reponse = $reponses->get($indice);
+
+            if ($reponse !== null && $reponse->commentaire === null) {
+                $reponse->update(['commentaire' => $texte]);
+            }
+        }
     }
 
     /**

@@ -5,7 +5,9 @@ namespace App\Models;
 use App\Enums\StatutEvaluation;
 use Database\Factories\EvaluationFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -34,6 +36,16 @@ class Evaluation extends Model
             'date_ouverture' => 'date',
             'date_cloture' => 'date',
         ];
+    }
+
+    /**
+     * Évaluations visibles sur les tableaux de bord : toutes sauf les brouillons.
+     * Tant qu'elles ne sont pas clôturées, leurs scores sont provisoires.
+     */
+    #[Scope]
+    protected function publiees(Builder $query): Builder
+    {
+        return $query->where('statut', '!=', StatutEvaluation::Brouillon);
     }
 
     public function site(): BelongsTo

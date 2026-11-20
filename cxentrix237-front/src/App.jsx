@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import AuthProvider from './auth/AuthProvider.jsx'
 import RouteProtegee from './auth/RouteProtegee.jsx'
@@ -13,10 +14,21 @@ import Connexion from './pages/Connexion.jsx'
 import Evaluations from './pages/evaluations/Evaluations.jsx'
 import FicheEvaluation from './pages/evaluations/FicheEvaluation.jsx'
 import Questionnaire from './pages/public/Questionnaire.jsx'
+import { Chargement } from './components/ui.jsx'
 import EnPreparation from './pages/EnPreparation.jsx'
+
+// Tableaux de bord chargés à la demande : Chart.js n'alourdit pas la connexion ni le questionnaire QR.
+const TableauDeBord = lazy(() => import('./pages/pilotage/TableauDeBord.jsx'))
+const Dimensions = lazy(() => import('./pages/pilotage/Dimensions.jsx'))
+const Satisfaction = lazy(() => import('./pages/pilotage/Satisfaction.jsx'))
+const Comparaisons = lazy(() => import('./pages/pilotage/Comparaisons.jsx'))
 
 /** Écrans livrés ; les autres liens du menu affichent « en préparation ». */
 const ECRANS = {
+  '/tableau-de-bord': TableauDeBord,
+  '/dimensions': Dimensions,
+  '/satisfaction': Satisfaction,
+  '/comparaisons': Comparaisons,
   '/administration/clients': ClientsAdmin,
   '/administration/referentiel': ReferentielAdmin,
   '/administration/reponses': ReponsesAdmin,
@@ -26,7 +38,13 @@ const ECRANS = {
 function Ecran({ lien }) {
   const Composant = ECRANS[lien.chemin]
 
-  return Composant ? <Composant /> : <EnPreparation lien={lien} />
+  return Composant ? (
+    <Suspense fallback={<Chargement />}>
+      <Composant />
+    </Suspense>
+  ) : (
+    <EnPreparation lien={lien} />
+  )
 }
 
 function Accueil() {
