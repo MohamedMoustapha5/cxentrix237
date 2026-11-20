@@ -26,4 +26,6 @@ npm run dev
 
 Compte de démonstration : `superadmin@cxentrix237.test` / `password`.
 
+Les QR Codes encodent `CXENTRIX_URL_QUESTIONNAIRE` (fichier `cxentrix237/.env`). Pour scanner depuis un smartphone du même Wi-Fi, mettez-y l'adresse IP de la machine, par exemple `http://192.168.1.115:5173`.
+
 La documentation de chaque étape est dans [cxentrix237/docs](cxentrix237/docs).

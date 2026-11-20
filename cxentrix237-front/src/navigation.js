@@ -25,6 +25,7 @@ export const SECTIONS_MENU = [
     liens: [
       { libelle: 'Référentiel', chemin: '/administration/referentiel', permission: 'administrer_referentiel', icone: 'referentiel', etape: 4, description: 'Modules, dimensions, indicateurs, pondérations et seuils.' },
       { libelle: 'Clients & QR Codes', chemin: '/administration/clients', permission: 'administrer_clients', icone: 'clients', etape: 4, description: 'Clients, sites, points de contact QR et utilisateurs.' },
+      { libelle: 'Réponses QR', chemin: '/administration/reponses', permission: 'administrer_clients', icone: 'satisfaction', etape: 6, description: 'Avis collectés par QR Code, réponses à vérifier et écart des réponses abusives.' },
     ],
   },
 ]

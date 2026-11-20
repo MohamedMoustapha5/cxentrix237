@@ -23,7 +23,7 @@ class ClientResource extends JsonResource
             'secteur' => $this->secteur,
             'email' => $this->email,
             'telephone' => $this->telephone,
-            'logo_url' => $this->logo === null ? null : route('api.v1.clients.logo', $this->resource, absolute: false).'?v='.substr(md5($this->logo), 0, 8),
+            'logo_url' => $this->urlLogo(),
             'actif' => $this->actif,
             'sites' => SiteResource::collection($this->whenLoaded('sites')),
             'modules' => $this->whenLoaded('modules', fn () => $this->modules

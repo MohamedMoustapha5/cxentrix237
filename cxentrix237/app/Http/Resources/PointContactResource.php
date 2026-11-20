@@ -21,6 +21,8 @@ class PointContactResource extends JsonResource
             'id_site' => $this->id_site,
             'libelle' => $this->libelle,
             'code_qr' => $this->code_qr,
+            'url_questionnaire' => $this->urlQuestionnaire(),
+            'qr_url' => route('api.v1.questionnaires.qr', $this->code_qr, absolute: false),
             'actif' => $this->actif,
             'reponses_count' => $this->whenCounted('reponses'),
         ];

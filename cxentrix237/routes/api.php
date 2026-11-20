@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\Admin\ClientAdminController;
 use App\Http\Controllers\Api\V1\Admin\IndicateurController;
 use App\Http\Controllers\Api\V1\Admin\ModuleController;
 use App\Http\Controllers\Api\V1\Admin\PointContactController;
+use App\Http\Controllers\Api\V1\Admin\ReponseClientController;
 use App\Http\Controllers\Api\V1\Admin\SiteController;
 use App\Http\Controllers\Api\V1\Admin\UtilisateurController;
 use App\Http\Controllers\Api\V1\AuthController;
@@ -13,6 +14,7 @@ use App\Http\Controllers\Api\V1\EvaluationController;
 use App\Http\Controllers\Api\V1\MesureController;
 use App\Http\Controllers\Api\V1\ObservationController;
 use App\Http\Controllers\Api\V1\PeriodeController;
+use App\Http\Controllers\Api\V1\QuestionnaireController;
 use App\Http\Controllers\Api\V1\StatutController;
 use Illuminate\Support\Facades\Route;
 
@@ -25,6 +27,13 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
 
     // Public : logo affiché sur le tableau de bord et le formulaire QR du client.
     Route::get('/clients/{client}/logo', [ClientAdminController::class, 'afficherLogo'])->name('clients.logo');
+
+    // Public : questionnaire ouvert par le QR Code (UC04), sans compte, et image du QR Code.
+    Route::prefix('questionnaires/{code}')->name('questionnaires.')->where(['code' => '[A-Za-z0-9_-]{1,40}'])->group(function () {
+        Route::get('/', [QuestionnaireController::class, 'show'])->name('show');
+        Route::post('/reponses', [QuestionnaireController::class, 'repondre'])->middleware('throttle:questionnaire')->name('reponses');
+        Route::get('/qr', [QuestionnaireController::class, 'qr'])->name('qr');
+    });
 
     Route::middleware(['auth:sanctum', 'compte.actif'])->group(function () {
         Route::get('/auth/moi', [AuthController::class, 'moi'])->name('auth.moi');
@@ -73,6 +82,10 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::post('/utilisateurs', [UtilisateurController::class, 'store'])->name('utilisateurs.store');
             Route::put('/utilisateurs/{utilisateur}', [UtilisateurController::class, 'update'])->name('utilisateurs.update');
             Route::post('/utilisateurs/{utilisateur}/deblocage', [UtilisateurController::class, 'debloquer'])->name('utilisateurs.deblocage');
+
+            Route::get('/clients/{client}/reponses', [ReponseClientController::class, 'index'])->name('reponses.index');
+            Route::post('/reponses/{reponse}/ecart', [ReponseClientController::class, 'ecarter'])->name('reponses.ecart');
+            Route::post('/reponses/{reponse}/reintegration', [ReponseClientController::class, 'reintegrer'])->name('reponses.reintegration');
         });
 
         // Référentiel : modules, pondérations, indicateurs, objectifs et seuils.

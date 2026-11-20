@@ -5,17 +5,21 @@ import { useAuth } from './auth/useAuth.js'
 import ClientActifProvider from './clientActif/ClientActifProvider.jsx'
 import AppLayout from './layouts/AppLayout.jsx'
 import { LIENS_MENU, pageAccueil } from './navigation.js'
+import Chevalet from './pages/admin/Chevalet.jsx'
 import ClientsAdmin from './pages/admin/ClientsAdmin.jsx'
 import ReferentielAdmin from './pages/admin/ReferentielAdmin.jsx'
+import ReponsesAdmin from './pages/admin/ReponsesAdmin.jsx'
 import Connexion from './pages/Connexion.jsx'
 import Evaluations from './pages/evaluations/Evaluations.jsx'
 import FicheEvaluation from './pages/evaluations/FicheEvaluation.jsx'
+import Questionnaire from './pages/public/Questionnaire.jsx'
 import EnPreparation from './pages/EnPreparation.jsx'
 
 /** Écrans livrés ; les autres liens du menu affichent « en préparation ». */
 const ECRANS = {
   '/administration/clients': ClientsAdmin,
   '/administration/referentiel': ReferentielAdmin,
+  '/administration/reponses': ReponsesAdmin,
   '/evaluations': Evaluations,
 }
 
@@ -37,6 +41,16 @@ export default function App() {
       <AuthProvider>
         <Routes>
           <Route path="/connexion" element={<Connexion />} />
+          {/* Public : questionnaire ouvert par le QR Code, sans compte (UC04). */}
+          <Route path="/q/:code" element={<Questionnaire />} />
+          <Route
+            path="/chevalet/:code"
+            element={
+              <RouteProtegee permission="administrer_clients">
+                <Chevalet />
+              </RouteProtegee>
+            }
+          />
           <Route
             element={
               <RouteProtegee>

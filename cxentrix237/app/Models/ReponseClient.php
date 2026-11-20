@@ -38,6 +38,24 @@ class ReponseClient extends Model
         return $query->where('ecartee', false);
     }
 
+    /**
+     * Réponses aux notes contradictoires (« champs incohérents », CDC §7.6) : très satisfait mais
+     * détracteur, ou très déçu mais promoteur. Signalées à l'administrateur, jamais écartées d'office.
+     */
+    #[Scope]
+    protected function aVerifier(Builder $query): Builder
+    {
+        return $query->where(fn (Builder $requete) => $requete
+            ->where(fn (Builder $q) => $q->where('csat', '>=', 4)->where('nps', '<=', 3))
+            ->orWhere(fn (Builder $q) => $q->where('csat', '<=', 2)->where('nps', '>=', 9)));
+    }
+
+    public function estAVerifier(): bool
+    {
+        return ($this->csat >= 4 && $this->nps !== null && $this->nps <= 3)
+            || ($this->csat !== null && $this->csat <= 2 && $this->nps >= 9);
+    }
+
     public function pointContact(): BelongsTo
     {
         return $this->belongsTo(PointContact::class, 'id_point');

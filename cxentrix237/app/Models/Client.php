@@ -46,6 +46,16 @@ class Client extends Model
         return $query->whereKey($utilisateur->id_client);
     }
 
+    /**
+     * Adresse relative du logo, avec une version qui change à chaque nouveau fichier (cache navigateur).
+     */
+    public function urlLogo(): ?string
+    {
+        return $this->logo === null
+            ? null
+            : route('api.v1.clients.logo', $this, absolute: false).'?v='.substr(md5($this->logo), 0, 8);
+    }
+
     public function sites(): HasMany
     {
         return $this->hasMany(Site::class, 'id_client');

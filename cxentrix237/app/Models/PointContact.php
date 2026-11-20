@@ -27,6 +27,14 @@ class PointContact extends Model
         ];
     }
 
+    /**
+     * Adresse publique du questionnaire, encodée dans le QR Code (CDC §9.2).
+     */
+    public function urlQuestionnaire(): string
+    {
+        return config('cxentrix.questionnaire.url_publique').'/q/'.$this->code_qr;
+    }
+
     public function site(): BelongsTo
     {
         return $this->belongsTo(Site::class, 'id_site');

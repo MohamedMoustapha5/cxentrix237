@@ -54,4 +54,23 @@ return [
         'duree_archivage_mois' => 24,
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Collecte par QR Code (CDC §7.6, UC04)
+    |--------------------------------------------------------------------------
+    |
+    | « url_publique » est l'adresse de l'interface React vue par les clients :
+    | le QR Code encode « url_publique/q/{code} ». Pour tester sur un smartphone
+    | du même Wi-Fi, y mettre l'adresse IP de la machine (http://192.168.x.x:5173).
+    | Une deuxième réponse du même appareil sur le même site dans le délai
+    | « delai_doublon_minutes » est ignorée (UC04, scénario 4a).
+    |
+    */
+
+    'questionnaire' => [
+        'url_publique' => rtrim((string) env('CXENTRIX_URL_QUESTIONNAIRE', 'http://localhost:5173'), '/'),
+        'delai_doublon_minutes' => 10,
+        'taille_qr_impression' => 600,
+    ],
+
 ];

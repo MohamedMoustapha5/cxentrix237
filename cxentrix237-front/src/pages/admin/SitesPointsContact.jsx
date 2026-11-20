@@ -62,10 +62,8 @@ function FormulairePoint({ idSite, point, surEnregistrement, surAnnulation }) {
   )
 }
 
-/** Adresse publique du questionnaire, ouverte par le QR Code (formulaire livré à l'étape 6). */
-function adresseQuestionnaire(codeQr) {
-  return `${window.location.origin}/q/${codeQr}`
-}
+const CLASSE_LIEN_BOUTON =
+  'inline-flex min-h-9 items-center justify-center rounded-[10px] border border-champ bg-white px-3 text-[13px] font-semibold text-marine no-underline hover:border-marine'
 
 function PointContact({ point, surModification, surChangement }) {
   const [erreur, setErreur] = useState(null)
@@ -95,18 +93,29 @@ function PointContact({ point, surModification, surChangement }) {
 
   return (
     <li className="flex flex-col gap-2 rounded-xl border border-bordure p-3.5">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="flex min-w-0 flex-col gap-0.5">
-          <span className="font-semibold">{point.libelle}</span>
-          <span className="truncate font-mono text-xs text-texte">{adresseQuestionnaire(point.code_qr)}</span>
+      <div className="flex items-start gap-3">
+        <img src={point.qr_url} alt={`QR Code — ${point.libelle}`} className={`size-20 flex-none rounded-lg border border-bordure ${point.actif ? '' : 'opacity-40'}`} />
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <span className="font-semibold">{point.libelle}</span>
+            <Badge ton={point.actif ? 'succes' : 'neutre'}>{point.actif ? 'Actif' : 'Inactif'}</Badge>
+          </div>
+          <a href={point.url_questionnaire} target="_blank" rel="noreferrer" className="truncate font-mono text-xs">
+            {point.url_questionnaire}
+          </a>
           <span className="text-xs text-texte">{point.reponses_count ?? 0} réponse(s) au total</span>
         </div>
-        <Badge ton={point.actif ? 'succes' : 'neutre'}>{point.actif ? 'Actif' : 'Inactif'}</Badge>
       </div>
       <div className="flex flex-wrap gap-1.5">
-        <Bouton petit variante="secondaire" onClick={() => navigator.clipboard?.writeText(adresseQuestionnaire(point.code_qr))}>
+        <Bouton petit variante="secondaire" onClick={() => navigator.clipboard?.writeText(point.url_questionnaire)}>
           Copier le lien
         </Bouton>
+        <a href={`${point.qr_url}?format=png&telechargement=1`} className={CLASSE_LIEN_BOUTON}>
+          QR en PNG
+        </a>
+        <a href={`/chevalet/${point.code_qr}`} target="_blank" rel="noreferrer" className={CLASSE_LIEN_BOUTON}>
+          Chevalet
+        </a>
         <Bouton petit variante="secondaire" onClick={surModification}>
           Renommer
         </Bouton>

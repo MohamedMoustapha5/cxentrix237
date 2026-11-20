@@ -36,5 +36,8 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('connexion', fn (Request $request): Limit => Limit::perMinute(10)->by(
             Str::transliterate(Str::lower($request->string('email')).'|'.$request->ip())
         ));
+
+        // Questionnaire QR public : protège contre l'envoi massif automatisé (le doublon humain est géré à part).
+        RateLimiter::for('questionnaire', fn (Request $request): Limit => Limit::perMinute(30)->by($request->ip()));
     }
 }
