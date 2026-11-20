@@ -13,6 +13,7 @@
 return [
 
     'accepted' => 'Le champ :attribute doit être accepté.',
+    'after_or_equal' => 'Le champ :attribute doit être une date postérieure ou égale au :date.',
     'array' => 'Le champ :attribute doit être une liste.',
     'between' => [
         'numeric' => 'Le champ :attribute doit être compris entre :min et :max.',
@@ -102,6 +103,15 @@ return [
         'cle_satisfaction' => 'question de satisfaction',
         'id_dimension' => 'dimension',
         'ordre' => 'ordre',
+        'id_periode' => 'période',
+        'mesures' => 'mesures',
+        'type_obs' => 'type',
+        'texte' => 'texte',
+        'id_indicateur' => 'indicateur',
+        'description' => 'description',
+        'priorite' => 'priorité',
+        'echeance' => 'échéance',
+        'id_responsable' => 'responsable',
     ],
 
 ];

@@ -34,6 +34,21 @@ class Indicateur extends Model
         ];
     }
 
+    /**
+     * Valeurs admises à la saisie (UC06, scénario 3a : une valeur hors limites est refusée).
+     *
+     * @return array{min: float, max: float}
+     */
+    public function bornesSaisie(): array
+    {
+        return match (true) {
+            $this->type === TypeIndicateur::Note0A4 => ['min' => 0, 'max' => 4],
+            $this->type === TypeIndicateur::Delai => ['min' => 0, 'max' => 10000],
+            $this->cle_satisfaction === CleSatisfaction::Nps => ['min' => -100, 'max' => 100],
+            default => ['min' => 0, 'max' => 100],
+        };
+    }
+
     #[Scope]
     protected function actifs(Builder $query): Builder
     {

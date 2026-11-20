@@ -40,4 +40,18 @@ return [
         'echantillon_minimum' => 30,
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Évaluations (dossier de modélisation, figure 15)
+    |--------------------------------------------------------------------------
+    |
+    | Une évaluation clôturée passe « Archivée » après « duree_archivage_mois »
+    | (commande cxentrix:archiver, exécutée chaque jour).
+    |
+    */
+
+    'evaluation' => [
+        'duree_archivage_mois' => 24,
+    ],
+
 ];

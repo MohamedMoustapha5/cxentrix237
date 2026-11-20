@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\Statut;
 use App\Enums\StatutAction;
+use App\Exceptions\RegleMetierException;
 use App\Models\ActionCorrective;
 use App\Models\Evaluation;
 use App\Models\Indicateur;
@@ -13,7 +14,6 @@ use App\Models\Periode;
 use App\Models\ScoreDimension;
 use App\Models\Site;
 use Carbon\CarbonImmutable;
-use DomainException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -31,7 +31,7 @@ use Illuminate\Support\Facades\DB;
  */
 class CalculEvaluationService
 {
-    private const DIMENSION_PLAN_ACTION = 'D5';
+    public const DIMENSION_PLAN_ACTION = 'D5';
 
     public function __construct(
         private ScoreCalculator $calculateur,
@@ -48,12 +48,12 @@ class CalculEvaluationService
      *     actions: array{echues: int, dans_les_delais: int},
      * }
      *
-     * @throws DomainException
+     * @throws RegleMetierException
      */
     public function calculer(Evaluation $evaluation): array
     {
         if ($evaluation->statut->estFigee()) {
-            throw new DomainException("L'évaluation est {$evaluation->statut->libelle()} : ses scores sont figés et ne sont plus recalculés.");
+            throw new RegleMetierException("L'évaluation est {$evaluation->statut->libelle()} : ses scores sont figés et ne sont plus recalculés.");
         }
 
         $evaluation->loadMissing(['site.client.modules', 'periode', 'mesures']);
@@ -108,12 +108,13 @@ class CalculEvaluationService
     /**
      * Le référentiel appliqué est celui du module actif souscrit par le client du site.
      */
-    private function moduleEvalue(Evaluation $evaluation): Module
+    public function moduleEvalue(Evaluation $evaluation): Module
     {
+        $evaluation->loadMissing('site.client.modules');
         $modules = $evaluation->site->client->modules->filter(fn (Module $module): bool => (bool) $module->pivot->actif);
 
         if ($modules->count() !== 1) {
-            throw new DomainException(sprintf(
+            throw new RegleMetierException(sprintf(
                 'Le client %s doit avoir exactement un module actif pour être évalué (%d trouvé(s)).',
                 $evaluation->site->client->raison_sociale,
                 $modules->count(),
@@ -175,7 +176,7 @@ class CalculEvaluationService
      *
      * @return array{echues: int, dans_les_delais: int}
      */
-    private function compterActionsEchues(Site $site, Periode $periode): array
+    public function compterActionsEchues(Site $site, Periode $periode): array
     {
         $finEcheances = CarbonImmutable::today()->subDay()->min($periode->fin());
 

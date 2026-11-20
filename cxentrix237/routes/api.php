@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\ActionCorrectiveController;
 use App\Http\Controllers\Api\V1\Admin\ClientAdminController;
 use App\Http\Controllers\Api\V1\Admin\IndicateurController;
 use App\Http\Controllers\Api\V1\Admin\ModuleController;
@@ -8,6 +9,10 @@ use App\Http\Controllers\Api\V1\Admin\SiteController;
 use App\Http\Controllers\Api\V1\Admin\UtilisateurController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\ClientController;
+use App\Http\Controllers\Api\V1\EvaluationController;
+use App\Http\Controllers\Api\V1\MesureController;
+use App\Http\Controllers\Api\V1\ObservationController;
+use App\Http\Controllers\Api\V1\PeriodeController;
 use App\Http\Controllers\Api\V1\StatutController;
 use Illuminate\Support\Facades\Route;
 
@@ -27,6 +32,27 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
 
         Route::get('/clients', [ClientController::class, 'index'])->name('clients.index');
         Route::get('/clients/{client}', [ClientController::class, 'show'])->name('clients.show');
+        Route::get('/periodes', [PeriodeController::class, 'index'])->name('periodes.index');
+
+        // Évaluations terrain (UC06) : saisie, observations, non-conformités et cycle de vie.
+        Route::middleware('can:realiser_evaluations')->group(function () {
+            Route::get('/clients/{client}/evaluations', [EvaluationController::class, 'index'])->name('evaluations.index');
+            Route::post('/sites/{site}/evaluations', [EvaluationController::class, 'store'])->name('evaluations.store');
+            Route::get('/evaluations/{evaluation}', [EvaluationController::class, 'show'])->name('evaluations.show');
+            Route::delete('/evaluations/{evaluation}', [EvaluationController::class, 'destroy'])->name('evaluations.destroy');
+
+            Route::post('/evaluations/{evaluation}/ouverture', [EvaluationController::class, 'ouvrir'])->name('evaluations.ouverture');
+            Route::post('/evaluations/{evaluation}/calcul', [EvaluationController::class, 'recalculer'])->name('evaluations.calcul');
+            Route::post('/evaluations/{evaluation}/revue', [EvaluationController::class, 'passerEnRevue'])->name('evaluations.revue');
+            Route::post('/evaluations/{evaluation}/corrections', [EvaluationController::class, 'demanderCorrections'])->name('evaluations.corrections');
+            Route::post('/evaluations/{evaluation}/cloture', [EvaluationController::class, 'cloturer'])->name('evaluations.cloture');
+
+            Route::put('/evaluations/{evaluation}/mesures', [MesureController::class, 'saisir'])->name('evaluations.mesures');
+            Route::post('/evaluations/{evaluation}/observations', [ObservationController::class, 'store'])->name('observations.store');
+            Route::put('/observations/{observation}', [ObservationController::class, 'update'])->name('observations.update');
+            Route::delete('/observations/{observation}', [ObservationController::class, 'destroy'])->name('observations.destroy');
+            Route::post('/evaluations/{evaluation}/actions', [ActionCorrectiveController::class, 'store'])->name('actions.store');
+        });
 
         // Administration des clients, sites, points de contact et utilisateurs.
         Route::middleware('can:administrer_clients')->group(function () {

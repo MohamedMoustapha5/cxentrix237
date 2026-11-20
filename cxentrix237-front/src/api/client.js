@@ -2,14 +2,16 @@ const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api/v1'
 const CLE_JETON = 'cxentrix237.jeton'
 
 /**
- * Erreur renvoyée par l'API : statut HTTP, message principal et erreurs par champ (422).
+ * Erreur renvoyée par l'API : statut HTTP, message principal, erreurs par champ (422)
+ * et points bloquants d'une règle de gestion (409).
  */
 export class ErreurApi extends Error {
-  constructor(message, { statut = 0, erreurs = {} } = {}) {
+  constructor(message, { statut = 0, erreurs = {}, details = [] } = {}) {
     super(message)
     this.name = 'ErreurApi'
     this.statut = statut
     this.erreurs = erreurs
+    this.details = details
   }
 }
 
@@ -92,6 +94,7 @@ export async function api(chemin, { methode = 'GET', corps, signal } = {}) {
     throw new ErreurApi(premiereErreur ?? donnees.message ?? `Erreur ${reponse.status}`, {
       statut: reponse.status,
       erreurs: donnees.errors ?? {},
+      details: donnees.details ?? [],
     })
   }
 

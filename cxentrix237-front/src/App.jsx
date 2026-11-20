@@ -8,12 +8,15 @@ import { LIENS_MENU, pageAccueil } from './navigation.js'
 import ClientsAdmin from './pages/admin/ClientsAdmin.jsx'
 import ReferentielAdmin from './pages/admin/ReferentielAdmin.jsx'
 import Connexion from './pages/Connexion.jsx'
+import Evaluations from './pages/evaluations/Evaluations.jsx'
+import FicheEvaluation from './pages/evaluations/FicheEvaluation.jsx'
 import EnPreparation from './pages/EnPreparation.jsx'
 
 /** Écrans livrés ; les autres liens du menu affichent « en préparation ». */
 const ECRANS = {
   '/administration/clients': ClientsAdmin,
   '/administration/referentiel': ReferentielAdmin,
+  '/evaluations': Evaluations,
 }
 
 function Ecran({ lien }) {
@@ -55,6 +58,14 @@ export default function App() {
                 }
               />
             ))}
+            <Route
+              path="/evaluations/:id"
+              element={
+                <RouteProtegee permission="realiser_evaluations">
+                  <FicheEvaluation />
+                </RouteProtegee>
+              }
+            />
             <Route path="*" element={<Accueil />} />
           </Route>
         </Routes>
