@@ -1,0 +1,64 @@
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import AuthProvider from './auth/AuthProvider.jsx'
+import RouteProtegee from './auth/RouteProtegee.jsx'
+import { useAuth } from './auth/useAuth.js'
+import ClientActifProvider from './clientActif/ClientActifProvider.jsx'
+import AppLayout from './layouts/AppLayout.jsx'
+import { LIENS_MENU, pageAccueil } from './navigation.js'
+import ClientsAdmin from './pages/admin/ClientsAdmin.jsx'
+import ReferentielAdmin from './pages/admin/ReferentielAdmin.jsx'
+import Connexion from './pages/Connexion.jsx'
+import EnPreparation from './pages/EnPreparation.jsx'
+
+/** Écrans livrés ; les autres liens du menu affichent « en préparation ». */
+const ECRANS = {
+  '/administration/clients': ClientsAdmin,
+  '/administration/referentiel': ReferentielAdmin,
+}
+
+function Ecran({ lien }) {
+  const Composant = ECRANS[lien.chemin]
+
+  return Composant ? <Composant /> : <EnPreparation lien={lien} />
+}
+
+function Accueil() {
+  const { utilisateur } = useAuth()
+
+  return <Navigate to={pageAccueil(utilisateur)} replace />
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AuthProvider>
+        <Routes>
+          <Route path="/connexion" element={<Connexion />} />
+          <Route
+            element={
+              <RouteProtegee>
+                <ClientActifProvider>
+                  <AppLayout />
+                </ClientActifProvider>
+              </RouteProtegee>
+            }
+          >
+            <Route index element={<Accueil />} />
+            {LIENS_MENU.map((lien) => (
+              <Route
+                key={lien.chemin}
+                path={lien.chemin}
+                element={
+                  <RouteProtegee permission={lien.permission}>
+                    <Ecran lien={lien} />
+                  </RouteProtegee>
+                }
+              />
+            ))}
+            <Route path="*" element={<Accueil />} />
+          </Route>
+        </Routes>
+      </AuthProvider>
+    </BrowserRouter>
+  )
+}

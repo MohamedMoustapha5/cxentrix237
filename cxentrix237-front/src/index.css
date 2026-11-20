@@ -1,0 +1,44 @@
+@import 'tailwindcss';
+
+/* Charte CXENTRIX237 (CDC §8.1 et maquettes) */
+@theme {
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-titre: 'Montserrat', 'Inter', sans-serif;
+
+  --color-marine: #1b2a6b;
+  --color-marine-fonce: #142057;
+  --color-marine-clair: #c8cfe6;
+  --color-marine-pale: #9aa4c7;
+  --color-accent: #d7141a;
+  --color-accent-clair: #ff4d52;
+  --color-encre: #141a33;
+  --color-texte: #4f5872;
+  --color-fond: #f4f6fb;
+  --color-bordure: #e1e5ef;
+  --color-champ: #c9d0e2;
+
+  /* Statuts : code couleur identique partout (écran, rapports, exports) */
+  --color-excellence: #14663f;
+  --color-excellence-fond: #e3f3ea;
+  --color-conforme: #1d4f91;
+  --color-conforme-fond: #e4eefb;
+  --color-surveiller: #9a4a06;
+  --color-surveiller-fond: #fdefd9;
+  --color-non-conforme: #b3121a;
+  --color-non-conforme-fond: #fbe4e5;
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-fond);
+  color: var(--color-encre);
+  font-family: var(--font-sans);
+}
+
+a {
+  color: var(--color-marine);
+}
+
+a:hover {
+  color: var(--color-accent);
+}
