@@ -17,7 +17,7 @@ class DatabaseSeeder extends Seeder
         $this->call(ReferentielSeeder::class);
 
         if (! app()->isProduction()) {
-            $this->call([DemoDoualairSeeder::class, DemoHistoriqueSeeder::class, DemoEvaluationSeeder::class]);
+            $this->call([DemoDoualairSeeder::class, DemoHistoriqueSeeder::class, DemoEvaluationSeeder::class, DemoHistoriqueActionsSeeder::class]);
         }
     }
 }

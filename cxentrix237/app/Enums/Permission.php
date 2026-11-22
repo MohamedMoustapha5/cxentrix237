@@ -13,6 +13,8 @@ enum Permission: string
     case VoirComparaisons = 'voir_comparaisons';
     case RealiserEvaluations = 'realiser_evaluations';
     case VoirPlanAction = 'voir_plan_action';
+    case GererPlanAction = 'gerer_plan_action';
+    case VerifierActions = 'verifier_actions';
     case VoirRapports = 'voir_rapports';
     case AdministrerReferentiel = 'administrer_referentiel';
     case AdministrerClients = 'administrer_clients';

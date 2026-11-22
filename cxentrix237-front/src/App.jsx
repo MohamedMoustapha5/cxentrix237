@@ -12,6 +12,7 @@ import ReferentielAdmin from './pages/admin/ReferentielAdmin.jsx'
 import ReponsesAdmin from './pages/admin/ReponsesAdmin.jsx'
 import Connexion from './pages/Connexion.jsx'
 import Evaluations from './pages/evaluations/Evaluations.jsx'
+import PlanAction from './pages/plan/PlanAction.jsx'
 import FicheEvaluation from './pages/evaluations/FicheEvaluation.jsx'
 import Questionnaire from './pages/public/Questionnaire.jsx'
 import { Chargement } from './components/ui.jsx'
@@ -33,6 +34,7 @@ const ECRANS = {
   '/administration/referentiel': ReferentielAdmin,
   '/administration/reponses': ReponsesAdmin,
   '/evaluations': Evaluations,
+  '/plan-action': PlanAction,
 }
 
 function Ecran({ lien }) {

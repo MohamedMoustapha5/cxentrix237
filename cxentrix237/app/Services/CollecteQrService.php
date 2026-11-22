@@ -2,14 +2,11 @@
 
 namespace App\Services;
 
-use App\Enums\StatutEvaluation;
 use App\Exceptions\RegleMetierException;
-use App\Models\Evaluation;
 use App\Models\PointContact;
 use App\Models\ReponseClient;
 use App\Models\Site;
 use App\Models\Utilisateur;
-use Carbon\CarbonInterface;
 
 /**
  * Collecte des avis par QR Code (UC04, CDC §7.6) : enregistrement horodaté, anti-doublon,
@@ -61,7 +58,7 @@ class CollecteQrService
             'empreinte_appareil' => $empreinte,
         ]);
 
-        $this->recalculerEvaluationOuverte($point->site, $reponse->date_reponse);
+        $this->calcul->recalculerSiOuverte($point->site, $reponse->date_reponse);
 
         return $reponse;
     }
@@ -77,7 +74,7 @@ class CollecteQrService
             'id_ecartee_par' => $administrateur->id_utilisateur,
         ])->save();
 
-        $this->recalculerEvaluationOuverte($reponse->pointContact->site, $reponse->date_reponse);
+        $this->calcul->recalculerSiOuverte($reponse->pointContact->site, $reponse->date_reponse);
     }
 
     public function reintegrer(ReponseClient $reponse): void
@@ -86,26 +83,7 @@ class CollecteQrService
 
         $reponse->forceFill(['ecartee' => false, 'motif_ecart' => null, 'date_ecart' => null, 'id_ecartee_par' => null])->save();
 
-        $this->recalculerEvaluationOuverte($reponse->pointContact->site, $reponse->date_reponse);
-    }
-
-    /**
-     * CSAT, NPS et CES de l'évaluation ouverte du site pour ce mois suivent les réponses (F11).
-     * Une évaluation en revue sera recalculée à sa clôture ; une évaluation clôturée reste figée.
-     */
-    private function recalculerEvaluationOuverte(Site $site, CarbonInterface $date): void
-    {
-        $evaluation = $this->evaluationDuMois($site, $date);
-
-        if ($evaluation?->statut !== StatutEvaluation::Ouverte) {
-            return;
-        }
-
-        try {
-            $this->calcul->calculer($evaluation);
-        } catch (RegleMetierException) {
-            // Client sans module unique : l'évaluation affichera l'erreur, la réponse reste enregistrée.
-        }
+        $this->calcul->recalculerSiOuverte($reponse->pointContact->site, $reponse->date_reponse);
     }
 
     /**
@@ -114,18 +92,10 @@ class CollecteQrService
     private function exigerMoisNonFige(ReponseClient $reponse): void
     {
         $reponse->loadMissing('pointContact.site');
-        $evaluation = $this->evaluationDuMois($reponse->pointContact->site, $reponse->date_reponse);
+        $evaluation = $this->calcul->evaluationDuMois($reponse->pointContact->site, $reponse->date_reponse);
 
         if ($evaluation?->statut->estFigee()) {
             throw new RegleMetierException("L'évaluation de ce mois est « {$evaluation->statut->libelle()} » : ses réponses ne peuvent plus être modifiées.");
         }
-    }
-
-    private function evaluationDuMois(Site $site, CarbonInterface $date): ?Evaluation
-    {
-        return Evaluation::query()
-            ->whereBelongsTo($site)
-            ->whereHas('periode', fn ($requete) => $requete->where('mois', $date->month)->where('annee', $date->year))
-            ->first();
     }
 }

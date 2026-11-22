@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\Statut;
 use App\Enums\StatutAction;
+use App\Enums\StatutEvaluation;
 use App\Exceptions\RegleMetierException;
 use App\Models\ActionCorrective;
 use App\Models\Evaluation;
@@ -14,6 +15,7 @@ use App\Models\Periode;
 use App\Models\ScoreDimension;
 use App\Models\Site;
 use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -103,6 +105,36 @@ class CalculEvaluationService
             'satisfaction' => $satisfaction,
             'actions' => $actions,
         ];
+    }
+
+    /**
+     * Évaluation (tous statuts) d'un site pour le mois d'une date.
+     */
+    public function evaluationDuMois(Site $site, CarbonInterface $date): ?Evaluation
+    {
+        return Evaluation::query()
+            ->whereBelongsTo($site)
+            ->whereHas('periode', fn ($requete) => $requete->where('mois', $date->month)->where('annee', $date->year))
+            ->first();
+    }
+
+    /**
+     * Recalcule l'évaluation du mois si elle est ouverte : nouvelles réponses QR (D2) ou actions
+     * correctives (D5). Une évaluation en revue l'est à sa clôture ; une évaluation clôturée reste figée.
+     */
+    public function recalculerSiOuverte(Site $site, CarbonInterface $date): void
+    {
+        $evaluation = $this->evaluationDuMois($site, $date);
+
+        if ($evaluation?->statut !== StatutEvaluation::Ouverte) {
+            return;
+        }
+
+        try {
+            $this->calculer($evaluation);
+        } catch (RegleMetierException) {
+            // Client sans module unique : la fiche de l'évaluation affiche l'erreur.
+        }
     }
 
     /**

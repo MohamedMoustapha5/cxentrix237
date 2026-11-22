@@ -18,8 +18,8 @@ class RolePermissionsTest extends TestCase
 
         return [
             'super administrateur' => [Role::SuperAdmin, Permission::cases()],
-            'consultant' => [Role::Consultant, [...$consultation, Permission::RealiserEvaluations, Permission::VoirPlanAction, Permission::VoirRapports]],
-            'manager' => [Role::Manager, [...$consultation, Permission::VoirPlanAction, Permission::VoirRapports]],
+            'consultant' => [Role::Consultant, [...$consultation, Permission::RealiserEvaluations, Permission::VoirPlanAction, Permission::GererPlanAction, Permission::VerifierActions, Permission::VoirRapports]],
+            'manager' => [Role::Manager, [...$consultation, Permission::VoirPlanAction, Permission::GererPlanAction, Permission::VoirRapports]],
             'direction' => [Role::Direction, [...$consultation, Permission::VoirRapports]],
             'responsable d\'action' => [Role::ResponsableAction, [Permission::VoirPlanAction]],
         ];
@@ -37,6 +37,13 @@ class RolePermissionsTest extends TestCase
                 $role->autorise($permission),
                 "{$role->value} / {$permission->value}",
             );
+        }
+    }
+
+    public function test_seul_le_personnel_rta_verifie_les_actions(): void
+    {
+        foreach (Role::cases() as $role) {
+            $this->assertSame($role->estInterneRta(), $role->autorise(Permission::VerifierActions), $role->value);
         }
     }
 

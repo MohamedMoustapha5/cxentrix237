@@ -48,8 +48,8 @@ enum Role: string
 
         return match ($this) {
             self::SuperAdmin => Permission::cases(),
-            self::Consultant => [...$consultation, Permission::RealiserEvaluations, Permission::VoirPlanAction, Permission::VoirRapports],
-            self::Manager => [...$consultation, Permission::VoirPlanAction, Permission::VoirRapports],
+            self::Consultant => [...$consultation, Permission::RealiserEvaluations, Permission::VoirPlanAction, Permission::GererPlanAction, Permission::VerifierActions, Permission::VoirRapports],
+            self::Manager => [...$consultation, Permission::VoirPlanAction, Permission::GererPlanAction, Permission::VoirRapports],
             self::Direction => [...$consultation, Permission::VoirRapports],
             self::ResponsableAction => [Permission::VoirPlanAction],
         };

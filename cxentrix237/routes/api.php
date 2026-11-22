@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\V1\MesureController;
 use App\Http\Controllers\Api\V1\ObservationController;
 use App\Http\Controllers\Api\V1\PeriodeController;
 use App\Http\Controllers\Api\V1\PilotageController;
+use App\Http\Controllers\Api\V1\PlanActionController;
 use App\Http\Controllers\Api\V1\QuestionnaireController;
 use App\Http\Controllers\Api\V1\StatutController;
 use Illuminate\Support\Facades\Route;
@@ -43,6 +44,15 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::get('/clients', [ClientController::class, 'index'])->name('clients.index');
         Route::get('/clients/{client}', [ClientController::class, 'show'])->name('clients.show');
         Route::get('/periodes', [PeriodeController::class, 'index'])->name('periodes.index');
+
+        // Plan d'action (UC10) : RTA, managers et responsables d'action (les leurs seulement).
+        Route::middleware('can:voir_plan_action')->group(function () {
+            Route::get('/clients/{client}/actions', [PlanActionController::class, 'index'])->name('plan-action.index');
+            Route::post('/actions', [PlanActionController::class, 'store'])->name('plan-action.store');
+            Route::get('/actions/{action}', [PlanActionController::class, 'show'])->name('plan-action.show');
+            Route::put('/actions/{action}', [PlanActionController::class, 'update'])->name('plan-action.update');
+            Route::post('/actions/{action}/statut', [PlanActionController::class, 'changerStatut'])->name('plan-action.statut');
+        });
 
         // Tableaux de bord d'un site (F05, F06), une permission par écran.
         Route::prefix('sites/{site}')->name('pilotage.')->group(function () {

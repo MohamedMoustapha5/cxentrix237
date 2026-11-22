@@ -50,7 +50,7 @@ class FicheEvaluationService
             'mesures.saisiPar',
             'scoresDimension',
             'observations' => fn ($requete) => $requete->with('indicateur')->orderBy('date_creation'),
-            'actionsCorrectives' => fn ($requete) => $requete->with(['indicateur', 'responsable'])->orderBy('echeance'),
+            'actionsCorrectives' => fn ($requete) => $requete->with(['indicateur', 'responsable', 'evaluation.site'])->orderBy('echeance'),
         ]);
 
         $erreurModule = null;

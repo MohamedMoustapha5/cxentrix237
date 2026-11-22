@@ -9,4 +9,5 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('sanctum:prune-expired --hours=24')->daily();
+Schedule::command('cxentrix:actions-en-retard')->dailyAt('00:30')->withoutOverlapping();
 Schedule::command('cxentrix:archiver')->dailyAt('02:00')->withoutOverlapping();
